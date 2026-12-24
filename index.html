@@ -625,10 +625,14 @@ function Opening(){
 
 /* ---------- how to claim: wear the attire, or play. The first time, the minigames have "expired"; pick them again and they open ---------- */
 var CLAIM=[['Wear the','accompanying','attire for the','rest of White','Elephant'],['Complete','two simple','minigames'],['Sorry, this','option has','expired.','You must wear','the attire.']];
-function outfit(){/* a loud shirt on a hanger, and a party hat */
-  var sh='M-24 -44L-66 -24L-54 14L-36 8V66H36V8L54 14L66 -24L24 -44C16 -30 -16 -30 -24 -44Z',o=L('M0 -62C0 -76 16 -74 14 -86C12 -98 -8 -98 -10 -86M0 -62L-38 -40M0 -62L38 -40',INK,13)+L('M0 -62C0 -76 16 -74 14 -86C12 -98 -8 -98 -10 -86M0 -62L-38 -40M0 -62L38 -40','#d5dfe8',5)+L(sh,INK,13)+P(sh,RED)+P('M36 8L54 14L66 -24L50 -31C44 -14 40 -4 36 8ZM18 -36L24 -44C16 -30 -16 -30 -24 -44L-18 -36C-8 -24 8 -24 18 -36Z','#b81f25');
-  [[-44,-14,8],[-20,-8,9],[16,-10,8],[-22,26,8],[4,14,7],[20,34,9],[-4,48,8],[47,-10,7]].forEach(function(q,i){o+=P(star(q[2]),i%2?CR:GOLD,'transform="translate('+q[0]+' '+q[1]+')"')});
-  return o+L('M0 -26V64','#b81f25',3)}
+function outfit(){/* a shaggy green top on a hanger: the edge is all tufts, with locks of fur over the front */
+  var q=[[-24,-44],[-64,-25],[-53,13],[-36,7],[-37,62],[37,62],[36,7],[53,13],[64,-25],[24,-44]],d='M-24 -44',f='',n=0,i,j,k,hook='M0 -62C0 -76 16 -74 14 -86C12 -98 -8 -98 -10 -86M0 -62L-38 -40M0 -62L38 -40';
+  function p(x,y){return x.toFixed(1)+' '+y.toFixed(1)}
+  for(i=0;i<9;i++){var a=q[i],b=q[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy);k=Math.max(2,Math.round(l/9));
+    for(j=0;j<k;j++){var u=(j+.62)/k,e=(j+1)/k,r=6+rnd(n++)*5;d+='Q'+p(a[0]+dx*(j+.2)/k-dy/l*r*.7,a[1]+dy*(j+.2)/k+dx/l*r*.7)+' '+p(a[0]+dx*u-dy/l*r,a[1]+dy*u+dx/l*r+3)+'L'+p(a[0]+dx*e,a[1]+dy*e)}}
+  d+='C16 -30 -16 -30 -24 -44Z';
+  [[-46,-22],[-50,-6],[-27,-24],[-10,-20],[8,-21],[26,-25],[45,-21],[50,-5],[-24,-4],[-6,-2],[13,-4],[29,-6],[-27,15],[-11,17],[6,15],[23,16],[-22,35],[-4,36],[15,35],[-28,51],[-12,53],[6,52],[25,50]].forEach(function(c,i){f+=L('M'+(c[0]-5)+' '+(c[1]-5)+'Q'+(c[0]-3)+' '+(c[1]+4)+' '+c[0]+' '+(c[1]+7)+'Q'+(c[0]+2)+' '+(c[1]+2)+' '+(c[0]+5)+' '+(c[1]-4),i%3==1?'#a9ea5c':'#3b8a22',3.2)});
+  return L(hook,INK,13)+L(hook,'#d5dfe8',5)+L(d,INK,12)+P(d,'#63bd35')+L('M-25 -42C-16 -25 16 -25 25 -42','#3b8a22',6)+f}
 function pad2(){/* a game controller */
   var b='M-40 -34H40C66 -34 76 34 66 48C54 62 38 40 28 26H-28C-38 40 -54 62 -66 48C-76 34 -66 -34 -40 -34Z';
   return L('M0 -34C0 -58 26 -50 22 -76',INK,6)+L(b,INK,13)+P(b,'#1aa3b4')+P('M28 26C38 40 54 62 66 48C76 34 66 -34 40 -34H30C52 -30 58 12 46 26Z','#128aa0')+L('M-36 -16V8M-48 -4H-24',INK,15)+L('M-36 -16V8M-48 -4H-24',CR,8)+C(30,-12,8,INK)+C(30,-12,5.5,RED)+C(46,0,8,INK)+C(46,0,5.5,GOLD)+C(28,10,8,INK)+C(28,10,5.5,CR)+R(-10,-10,20,6,INK,3)}
