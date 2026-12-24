@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Queensland Prize</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b3c49;color:#fff;font:18px/1.5 system-ui,sans-serif}
+main{width:min(92vw,26rem);padding:2rem 0}
+h1{font-size:2rem;line-height:1.15;margin:0 0 .5rem}
+button{display:block;width:100%;min-height:64px;margin:.8rem 0;padding:1rem;border:0;border-radius:14px;background:#ffd166;color:#12262b;font:600 1.1rem system-ui,sans-serif;text-align:left}
+</style>
+</head>
+<body>
+<main>
+<h1>You've won a Queensland adventure</h1>
+<p id="p">One ticket, one choice. Where are you going?</p>
+<div id="c">
+<button>Movie World, Gold Coast</button>
+<button>Outback Spectacular, Gold Coast</button>
+<button>Whale watching, Hervey Bay (about July to early November)</button>
+</div>
+</main>
+<script>
+document.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+document.querySelector('h1').textContent='Great choice!';
+document.getElementById('p').textContent='You picked: '+b.textContent+'. Show this screen to whoever gave you the card.';
+document.getElementById('c').remove();};});
+</script>
+</body>
+</html>
