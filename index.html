@@ -39,6 +39,12 @@ button{appearance:none;-webkit-appearance:none;border:0;background:none;color:in
 .card{position:absolute;overflow:hidden;touch-action:none}
 .card:focus-visible::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 5px #fff4dc,inset 0 0 0 10px #152238}
 .card:active{filter:brightness(1.08)}
+.opt{position:absolute;touch-action:none}
+.opt svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.opt:focus-visible svg{outline:5px solid #fff4dc;outline-offset:3px;border-radius:26px}
+.opt:active svg{transform:scale(.97)}
+.slam svg{animation:slam .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes slam{0%{transform:scale(1.16) rotate(-4deg)}35%{transform:scale(.96) rotate(2.500deg)}65%{transform:scale(1.02) rotate(-1.500deg)}to{transform:none}}
 .in{animation:in .55s cubic-bezier(.2,.8,.2,1) both}.out{animation:out .55s cubic-bezier(.2,.8,.2,1) both}
 .rin{animation:rin .5s cubic-bezier(.2,.8,.2,1) both}
 .grow{animation:grow .55s cubic-bezier(.3,.8,.2,1) both}
@@ -51,7 +57,7 @@ button{appearance:none;-webkit-appearance:none;border:0;background:none;color:in
 #tap{position:absolute;pointer-events:none;overflow:visible;left:0;top:0;width:1px;height:1px}
 @media (prefers-reduced-motion:reduce){
   .in,.rin,.grow,.next{animation:fade .35s ease both}
-  .out,.next g,.pop .l{animation:none}
+  .out,.next g,.pop .l,.slam svg{animation:none}
 }
 noscript{position:absolute;inset:0;display:grid;place-content:center;gap:1.2em;text-align:center;color:#fff4dc;font:700 1.6rem/1.2 system-ui,sans-serif}
 </style>
@@ -87,11 +93,11 @@ var parts=function(el){var E={};el.querySelectorAll('[data-e]').forEach(function
 
 /* ---------- memory (all optional) ---------- */
 /* st.s: 0 opening, 1 and 2 the scenes, 3 the two choices. st.c: chosen place */
-var KEY='prize-v5',OLD=['prize','prize-v3','prize-v4'],st={s:0,o:0,c:-1};/* place 0 is the outback, 1 the whale */
+var KEY='prize-v6',OLD=['prize','prize-v3','prize-v4','prize-v5'],st={s:0,o:0,c:-1,q:0};/* q: 1 on the claim screen, 2 once the minigames have "expired" *//* place 0 is the outback, 1 the whale */
 try{var m=JSON.parse(localStorage.getItem(KEY)||'{}');
-  if(m.s>=0&&m.s<=3)st.s=m.s|0;st.o=m.o?1:0;if(m.c>=0&&m.c<=1)st.c=m.c|0}catch(e){}
+  if(m.s>=0&&m.s<=3)st.s=m.s|0;st.o=m.o?1:0;if(m.c>=0&&m.c<=1)st.c=m.c|0;if(m.q>=0&&m.q<=2)st.q=m.q|0}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-function forget(){st={s:0,o:0,c:-1};try{OLD.concat(KEY).forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
+function forget(){st={s:0,o:0,c:-1,q:0};try{OLD.concat(KEY).forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
 function buzz(p){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}}
 
 /* ---------- lettering, drawn as strokes ---------- */
@@ -127,6 +133,13 @@ m:[66,'M0 -44V0M0 -27A16.500 17 0 0 1 33 -27V0M33 -27A16.500 17 0 0 1 66 -27V0']
 s:[34,'M33 -37C29 -43 23 -45 17 -45C7 -45 1 -40 1 -34C1 -25 10 -24 18 -22C27 -20 34 -18 34 -10C34 -3 27 1 17 1C9 1 3 -2 0 -7','',15.5],
 y:[40,'M0 -44L20 -3M40 -44L17 7C12 17 6 21 -3 20'],
 z:[34,'M1 -43H33L1 -1H35','',16],
+T:[56,'M0 -74H56M28 -74V0'],
+A:[60,'M0 0L30 -74L60 0M11 -25H49'],
+E:[44,'M44 -74H0V0H44M0 -38H37'],
+Y:[56,'M0 -74L28 -36L56 -74M28 -36V0'],
+x:[36,'M0 -44L36 0M36 -44L0 0'],
+',':[2,'M2 -2L-5 13'],
+'.':[0,'M0 -1V-.9'],
 '!':[0,'M0 -77V-29M0 -1V-.9'],
 ' ':[14,'']};
 var TR=22;
@@ -140,6 +153,9 @@ function letters(rows,col){
       f+=q+L(g[1],r[4]||col,sw)+(g[2]?L(g[2],r[4]||col,11.5):'')+'</g></g>';x+=g[0]+TR;n++}
     var t='<g transform="translate('+r[2]+' '+r[3]+') scale('+r[1]+')">';a+=t+o+'</g>';b+=t+f+'</g>'});
   return a+b}
+/* the same letters without an outline, for longer words on a pale card */
+function plain(rows){return rows.map(function(r){var x=0,o='';for(var i=0;i<r[0].length;i++){var g=GL[r[0][i]];o+='<g transform="translate('+x+' 0)">'+L(g[1],r[4],g[3]||17)+(g[2]?L(g[2],r[4],12):'')+'</g>';x+=g[0]+TR}
+  return '<g transform="translate('+r[2]+' '+r[3]+') scale('+r[1]+')">'+o+'</g>'}).join('')}
 var NAMES=['Outback Spectacular','Whale watching'],SUBS=['Gold Coast','Hervey Bay'],LC=['#ffc65c','#fff4dc'],SC=['#fff4dc','#ffe08a'];
 /* returns {w,h,svg} in lettering units: the two words the same width where that suits, the place under them */
 function lockup(k){
@@ -596,7 +612,7 @@ function Opening(){
     '<ellipse cx="'+px+'" cy="'+(base+6)+'" rx="'+168*pk+'" ry="'+17*pk+'" fill="#073b2c"/>'+G('gifts',presents())+garland(W);
   el.innerHTML='<svg class="art" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+body+'</svg>'+
     '<div class="name'+(mq.matches?'':' pop fast')+'" style="left:'+nx*s+'px;top:'+ny*s+'px;width:'+nw*s+'px"><h1 class="sr">Merry Christmas!</h1><p class="sr">Choose one of two prizes</p>'+n.svg+'</div>';
-  var start=function(){if(v.left||v.t<.4)return;v.left=1;st.s=1;st.o=0;st.c=-1;save();go(1,'in')};
+  var start=function(){if(v.left||v.t<.4)return;v.left=1;st.s=0;st.o=0;st.c=-1;st.q=1;save();go(5,'in')};
   /* a tap anywhere will do; the arrow is the real button */
   var any=document.createElement('button');any.type='button';any.className='start';any.tabIndex=-1;any.setAttribute('aria-hidden','true');any.style.cssText='position:absolute;inset:0;width:100%;height:100%';any.onclick=start;el.appendChild(any);
   el.appendChild(button('next','Start',m,start));
@@ -605,6 +621,51 @@ function Opening(){
     T(E.gifts,px,base+(1-b)*260,Math.sin(t*1.3)*.8,pk*(1+.012*Math.sin(t*2.6)),pk*(1-.012*Math.sin(t*2.6)));
     for(j=0;j<16;j++)T(E['s'+j],m.por?rnd(j+3)*W:mix(nx+nw+20,W,rnd(j+3)),m.por?mix(ny+nw*n.h/n.w+14,base-30,rnd(j+40)):mix(70,base-60,rnd(j+40)),t*14*(j%2?1:-1),.7+.45*Math.sin(t*1.7+j*2));
     for(j=0;E['l'+j];j++)O(E['l'+j],.45+.55*(.5+.5*Math.sin(t*2.4+j*2.1)))};
+  return v}
+
+/* ---------- how to claim: wear the attire, or play. The first time, the minigames have "expired"; pick them again and they open ---------- */
+var CLAIM=[['Wear the','accompanying','attire for the','rest of White','Elephant'],['Complete','two simple','minigames'],['Sorry, this','option has','expired.','You must wear','the attire.']];
+function outfit(){/* a loud shirt on a hanger, and a party hat */
+  var sh='M-24 -44L-66 -24L-54 14L-36 8V66H36V8L54 14L66 -24L24 -44C16 -30 -16 -30 -24 -44Z',o=L('M0 -62C0 -76 16 -74 14 -86C12 -98 -8 -98 -10 -86M0 -62L-38 -40M0 -62L38 -40',INK,13)+L('M0 -62C0 -76 16 -74 14 -86C12 -98 -8 -98 -10 -86M0 -62L-38 -40M0 -62L38 -40','#d5dfe8',5)+L(sh,INK,13)+P(sh,RED)+P('M36 8L54 14L66 -24L50 -31C44 -14 40 -4 36 8ZM18 -36L24 -44C16 -30 -16 -30 -24 -44L-18 -36C-8 -24 8 -24 18 -36Z','#b81f25');
+  [[-44,-14,8],[-20,-8,9],[16,-10,8],[-22,26,8],[4,14,7],[20,34,9],[-4,48,8],[47,-10,7]].forEach(function(q,i){o+=P(star(q[2]),i%2?CR:GOLD,'transform="translate('+q[0]+' '+q[1]+')"')});
+  return o+L('M0 -26V64','#b81f25',3)}
+function pad2(){/* a game controller */
+  var b='M-40 -34H40C66 -34 76 34 66 48C54 62 38 40 28 26H-28C-38 40 -54 62 -66 48C-76 34 -66 -34 -40 -34Z';
+  return L('M0 -34C0 -58 26 -50 22 -76',INK,6)+L(b,INK,13)+P(b,'#1aa3b4')+P('M28 26C38 40 54 62 66 48C76 34 66 -34 40 -34H30C52 -30 58 12 46 26Z','#128aa0')+L('M-36 -16V8M-48 -4H-24',INK,15)+L('M-36 -16V8M-48 -4H-24',CR,8)+C(30,-12,8,INK)+C(30,-12,5.5,RED)+C(46,0,8,INK)+C(46,0,5.5,GOLD)+C(28,10,8,INK)+C(28,10,5.5,CR)+R(-10,-10,20,6,INK,3)}
+function Claim(){
+  var m=measure(),s=m.s,W=m.W,H=m.H,v={t:0,idle:0},el=v.el=document.createElement('section'),cs=[],i,por=m.por,x=0;el.className='view';
+  /* heading */
+  var rows,a=lineW('To claim'),b=lineW('you must either'),hw,hh;
+  if(por){var sb=324/b,ya=78*.86+8,yb=ya+26+78*sb;hw=360;hh=yb+24*sb+10;rows=[['To claim',.86,(360-a*.86)/2,ya,GOLD],['you must either',sb,18,yb,CR]]}
+  else{hw=(a+b+50)*.5+40;hh=68;rows=[['To claim',.5,20,48,GOLD],['you must either',.5,20+(a+50)*.5,48,CR]]}
+  var hk=por?Math.min(1,H*.2/hh):Math.min(1.1,(W-40)/hw),top=m.st+(por?14+Math.max(0,H-680)*.12:8),y0=top+hh*hk+(por?14:8),sidx=por?14:Math.max(m.sl,m.sr)+22,gap=por?30:44,bot=m.sb+(por?16:18),cw,ch;
+  if(por){cw=W-2*sidx;ch=Math.min(290,(H-y0-bot-gap)/2);y0+=Math.max(0,H-y0-bot-gap-2*ch)*.4}else{cw=(W-2*sidx-gap)/2;ch=Math.min(cw*.74,H-y0-bot);y0+=(H-y0-bot-ch)*.4}
+  var g=R(-60,-60,W+120,H+120,'#12805a')+C(W/2,H*.62,H*.62,'#178c63')+C(W/2,H*.62,H*.42,'#1f9b6e');for(i=0;i<18;i++)g+=G('s'+i,P(star(5+rnd(i)*5),i%3?'#8fd9b4':GOLD));
+  el.innerHTML='<svg class="art" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+g+'</svg><div class="name'+(mq.matches?'':' pop fast')+'" style="left:'+(W-hw*hk)/2*s+'px;top:'+top*s+'px;width:'+hw*hk*s+'px"><h1 class="sr">To claim you must either</h1><svg viewBox="0 0 '+hw+' '+hh+'" aria-hidden="true">'+letters(rows,CR)+'</svg></div>';
+  function face(k,dead){/* one option: letter, words, picture */
+    var t=CLAIM[dead?2:k],pw=Math.min(cw*(dead?.25:.31),150),tw=cw-pw-54,mx=Math.max.apply(0,t.map(lineW)),n=t.length,gp=dead?14:0,ts=Math.min(.46,tw/mx,(ch-(n>3?76:por?46:56)-gp)/(n*116-38)),lh=116*ts,ty=(ch-(n*lh-38*ts+gp))/2+(n>3?16:por?9:12)+78*ts,ps=Math.min(pw/150,(ch-50)/190),red='#c9201c';
+    var o='<rect x="4" y="9" width="'+cw+'" height="'+ch+'" rx="26" fill="'+INK+'"/><rect width="'+cw+'" height="'+ch+'" rx="26" fill="'+(dead?'#d9d4c6':CR)+'" stroke="'+INK+'" stroke-width="7"/>';
+    o+=at(cw-pw/2-18,ch/2+(k?8:14)*ps,'<g'+(dead?' opacity=".38"':'')+'>'+G('pic',k?pad2():outfit())+'</g>'+(dead?L('M-46 -46L46 46M46 -46L-46 46',INK,30)+L('M-46 -46L46 46M46 -46L-46 46',RED,17):''),0,ps);
+    o+=plain(t.map(function(l,i){return [l,ts,24,ty+i*lh+(dead&&i>2?gp:0),dead?i<3?red:INK:i?INK:red]}));
+    o+=C(24,16,29,INK)+C(24,16,23,k?GOLD:RED)+plain([[k?'B':'A',.42,24-GL[k?'B':'A'][0]*.21,31.5,k?INK:CR]]);
+    return '<span class="sr">'+(k?'B: ':'A: ')+t.join(' ')+'</span><svg viewBox="0 0 '+cw+' '+ch+'" aria-hidden="true">'+o+'</svg>'}
+  [0,1].forEach(function(k){
+    var bx=sidx+(por?0:k*(cw+gap)),by=y0+(por?k*(ch+gap):0),q=document.createElement('button'),c={b:q,x:bx+cw-(por?46:60),y:by+ch*(por?.6:.62)};q.type='button';q.className='opt';
+    q.style.cssText='left:'+bx*s+'px;top:'+by*s+'px;width:'+cw*s+'px;height:'+ch*s+'px';q.innerHTML=face(k,k&&st.q==2);c.E=parts(q);cs.push(c);
+    q.onclick=function(){if(v.left||v.t<.7||v.xt&&performance.now()-v.xt<1000)return;
+      if(k&&st.q<2){/* the joke */st.q=2;save();v.xt=performance.now();hush(1000);v.idle=-1;q.innerHTML=face(1,1);c.E=parts(q);if(!mq.matches){q.classList.remove('slam');void q.offsetWidth;q.classList.add('slam')}buzz([60,50,60,50,160]);live.textContent=CLAIM[2].join(' ');return}
+      v.left=1;st.o=0;st.c=-1;st.s=k?1:3;save();buzz([30,40,70]);go(st.s,'in')};
+    el.appendChild(q)});
+  var or=document.createElement('div'),ox=por?W/2:W/2,oy=por?y0+ch+gap/2+4:y0+ch/2,ow=lineW('or')*.4;or.className='name';or.style.cssText='left:'+(ox-31)*s+'px;top:'+(oy-31)*s+'px;width:'+62*s+'px';
+  or.innerHTML='<svg viewBox="-31 -31 62 62" aria-hidden="true">'+C(0,0,30,INK)+C(0,0,24,GOLD)+plain([['or',.4,-ow/2,9,INK]])+'</svg>';el.appendChild(or);
+  var tap=document.createElementNS('http://www.w3.org/2000/svg','svg');tap.id='tap';tap.setAttribute('aria-hidden','true');tap.innerHTML='<g data-e="tr"><circle r="34" fill="none" stroke="'+RED+'" stroke-width="7"/></g>'+G('hand',hand());el.appendChild(tap);
+  var H1=parts(tap),E=parts(el);
+  v.tick=function(dt){v.t+=dt;v.idle+=dt;var t=mq.matches?.9:v.t,j;
+    for(j=0;j<18;j++)T(E['s'+j],rnd(j+3)*W,rnd(j+40)*H,t*14*(j%2?1:-1),.7+.45*Math.sin(t*1.7+j*2));
+    T(cs[0].E.pic,0,0,Math.sin(t*1.8)*5,1+.02*Math.sin(t*3));T(cs[1].E.pic,0,0,st.q==2?0:Math.sin(t*2.3+1)*7,1);
+    /* the hand taps each in turn; once the minigames have expired it only points at the attire */
+    var c=v.idle-2.4,dead=st.q==2,i=Math.floor(Math.max(0,c)/1.25)%3,u=Math.max(0,c)%1.25,q=cs[dead?0:Math.min(i,1)],a=c<0||i==2?0:seg(u,0,.2)*(1-seg(u,1,1.2)),pr=mq.matches?1:seg(u,.3,.45)*(1-seg(u,.6,.75)),hs=s*.74;
+    T(H1.hand,q.x*s+(1-pr)*8*s,q.y*s+(1-pr)*16*s,0,hs*(1.1-.12*pr));O(H1.hand,a);var w=seg(u,.45,.95);T(H1.tr,q.x*s,q.y*s,0,s*(.5+w*1.3));O(H1.tr,i==2||c<0?0:w>0?1-w:0)};
   return v}
 
 /* ---------- two celebrations ----------
@@ -670,7 +731,7 @@ var PARTY=[
 var screen=0,calm=0;function hush(ms){calm=Math.max(calm,performance.now()+ms)}
 document.addEventListener('click',function(e){var t=Math.min(e.timeStamp||1e15,performance.now());/* when the finger tapped, even if a slow phone reports it late */
   if(e.detail&&t<calm){calm=Math.max(calm,t+950);e.stopPropagation()}},true);
-function make(n){return n==4?Scene(st.c,1,1):n==3?Choices():n==0?Opening():Scene(n-1,!!st.o,0)}
+function make(n){return n==5?Claim():n==4?Scene(st.c,1,1):n==3?Choices():n==0?Opening():Scene(n-1,!!st.o,0)}
 function go(n,how,from){if(cur){var q=n==4?1500:1000;hush(q);requestAnimationFrame(function(){requestAnimationFrame(function(){hush(q)})})}/* counted from when the new screen is on show */var old=cur;screen=n;cur=make(n);
   if(from)cur.el.style.setProperty('--from',from);if(how)cur.el.classList.add(how);
   app.appendChild(cur.el);cur.tick(0);
@@ -683,7 +744,7 @@ function frame(n){var dt=Math.min(.12,(n-last)/1000||0);last=n;if(cur){cur.ease&
 var rt;function relayout(){clearTimeout(rt);rt=setTimeout(function(){var r=app.getBoundingClientRect();if(Z0&&Math.abs(r.width-Z0.w)<1&&Math.abs(r.height-Z0.h)<1)return;
   if(cur&&cur.press)return relayout();if(screen==4&&st.c<0)screen=3;var o=cur;cur=null;app.innerHTML='';hush(700);cur=make(screen);app.appendChild(cur.el);cur.tick(0)},120)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);
-go(st.c>=0?4:st.s);
+go(st.c>=0?4:st.s||(st.q?5:0));
 requestAnimationFrame(frame);
 })();
 </script>
