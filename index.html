@@ -340,8 +340,8 @@ function gallop(z){
 /* ---- the sea before the reveal: a boat on one side, something big on the other ---- */
 function seaSet(z){var W=z.W,H=z.H;
   z.pan=(z.por?H*.36:H*.34)-(z.gy-150*z.hs);var wl=z.gy-38*z.hs+z.pan;
-  z.bs=(z.por?1.62:1.5);z.B=z.por?[W*.2,H*.87-z.sb]:[z.sl+W*.13,H*.84];z.w=[z.por?[W*.7,H*.725]:[W*.46,H*.74],[z.hx,Math.max(H*.5,wl+10)]];if(!z.por)z.w[1][1]=H*.56;
-  z.br=[z.por?66:z.hx-206*z.hs,z.gy-40*z.hs+60,(z.por?1.42:1.3)*Math.min(1.15,z.hs)];z.R=74}
+  z.bs=(z.por?1.62:1.5);z.B=z.por?[W*.2,H*.87-z.sb]:[z.sl+W*.13,H*.84];z.w=[z.por?[W*.7,H*.725]:[W*.46,H*.74],z.por?[W*.2,H*.7]:[z.hx+W*.17,H*.8],[z.hx,z.por?Math.max(H*.5,wl+10):H*.56]];
+  z.br=[z.por?66:z.hx-206*z.hs,z.gy-40*z.hs+60,(z.por?1.42:1.3)*Math.min(1.15,z.hs)];z.R=62}
 function spout(){return L('M0 6V-40C0 -74 -42 -78 -46 -46M0 -40C0 -74 42 -78 46 -46M0 -30V-72','#8fe6e0',17)+L('M0 6V-40C0 -74 -42 -78 -46 -46M0 -40C0 -74 42 -78 46 -46M0 -30V-72',CR,9)+[[-48,-26],[48,-26],[-22,-84],[22,-84],[0,-94]].map(function(p){return C(p[0],p[1],5.5,CR)}).join('')}
 function topWhale(){/* seen from above, under water */
   return P('M0 -128C28 -112 42 -70 42 -30C74 -28 116 0 134 36C104 32 66 26 38 20C32 62 18 92 10 114C30 122 50 134 58 150C34 148 14 144 0 138C-14 144 -34 148 -58 150C-50 134 -30 122 -10 114C-18 92 -32 62 -38 20C-66 26 -104 32 -134 36C-116 0 -74 -28 -42 -30C-42 -70 -28 -112 0 -128Z','#03263d')+
@@ -372,7 +372,7 @@ var cur=null,LABEL=['Tap left, right, left, right to make the horse gallop. Or p
 function festoon(W){var n=Math.max(3,Math.round(W/130)),w=W/n,d='M0 -4',b='',i,j;for(i=0;i<n;i++){d+='q'+w/2+' 46 '+w+' 0';for(j=1;j<5;j++){var u=j/5;b+=C(((i+u)*w).toFixed(1),(-4+92*u*(1-u)+7).toFixed(1),6,(i+j)%3==0?'#ff6a3c':(i+j)%3==1?'#ffc65c':CR)}}return L(d,'#0a1b35',3)+b}
 /* when the last two touches began, so taps left over from the gallop can be told from a real press */
 var DN=[-1e4,-1e4];document.addEventListener('pointerdown',function(){DN=[DN[1],performance.now()]},true);
-var STRIDES=9;
+var STRIDES=12;
 function Scene(k,open,final){
   var z=layout(k,final),v={k:k,z:z,p:0,o:open?99:null,t:0,idle:0,cue:0,cv:0,done:open,final:final},s=z.s;
   var el=v.el=document.createElement('section');el.className='view';
@@ -457,11 +457,11 @@ function ride(v,z,E,t,o,dt,rm){var i,go1=o>=0,sp,side,u,g=z.gs;
 
 /* the boat at rest beside the whale, where the last screen has it too */
 function moor(z,E,t,e,x,y,k){var b=z.br;T(E.bt,mix(x||0,b[0],e)+Math.sin(t*.5)*5*e,mix(y||0,b[1],e)+Math.sin(t*1.4)*3,Math.sin(t*1.4+1)*4,mix(k||1,b[2],e))}
-/* the search: v.bx, v.by is the boat; v.leg 0 the first sighting, 1 the second */
+/* the search: v.bx, v.by is the boat; v.leg counts the sightings, from 0 */
 function hunt(v,z,E,t,o,dt,rm){var i,u,g1=o>=0;
   z.sw=v.done?1-seg(o,1,2):.12+.3*v.p;
   if(v.o>50){['shW','flW','spt','gh'].concat([0,1,2,3].map(function(i){return 'r'+i}),[0,1,2,3,4,5,6].map(function(i){return 'u'+i}),[0,1,2,3,4].map(function(i){return 'c'+i}),[0,1,2,3,4,5,6,7,8,9,10,11,12,13].map(function(i){return 'k'+i})).forEach(function(n){O(E[n],0)});moor(z,E,t,1);return}
-  var a=z.w[0],b=z.w[1],sl=v.leg?rm?1:io(seg(v.slip,.35,1.15)):0,wx=mix(a[0],b[0],sl)+Math.sin(sl*Math.PI)*(z.por?46:0),wy=mix(a[1],b[1],sl)+(z.por?0:Math.sin(sl*Math.PI)*30),up=v.leg?v.slip>1.05||rm?1:0:1;
+  var b=z.w[v.leg||1],a=z.w[(v.leg||1)-1],sl=v.leg?rm?1:io(seg(v.slip,.35,1.15)):0,wx=mix(a[0],b[0],sl)+Math.sin(sl*Math.PI)*(z.por?46:0),wy=mix(a[1],b[1],sl)+(z.por?0:Math.sin(sl*Math.PI)*30),up=v.leg?v.slip>1.05||rm?1:0:1;
   wx+=Math.sin(t*.7)*7*(1-(g1?1:0));var dx=wx-v.bx,dy=wy-v.by,d=Math.sqrt(dx*dx+dy*dy),near=cl(1-(d-z.R)/210);
   /* the hand tows a pale copy of the boat towards the whale */
   var c=v.cue%3.2;if(rm)c=Math.floor(c/.8)*.8+.4;v.cg=.82*io(seg(c,.4,2));v.ha=seg(c,0,.25)*(1-seg(c,2.35,2.6));v.hp=seg(c,.2,.4);
@@ -469,7 +469,7 @@ function hunt(v,z,E,t,o,dt,rm){var i,u,g1=o>=0;
   /* whale under the water, clearer and closer to the top as the boat comes near */
   var dv=g1?seg(o,0,.26):0,hd=Math.atan2(b[1]-a[1],b[0]-a[0])*57.3+90,k=(z.por?.78:.7)*(1+.28*near)*(1-.45*dv),dip=v.leg?1-.5*Math.sin(Math.PI*seg(v.slip,.1,1.2)):1;
   T(E.shW,wx,wy,0,k,k*.72);T(E.sh,0,0,v.leg?mix(hd,hd*.3,seg(v.slip,.9,1.5)):-24+Math.sin(t*.8)*7);O(E.shW,(.74+.26*near)*dip*(1-dv));
-  /* the first time, the tail comes up and it slips away */
+  /* each time but the last, the tail comes up and it slips away */
   var fu=v.leg&&!rm?v.slip/1.0:2,fy=fu<.38?1-oc(fu/.38):fu<.55?0:io(seg(fu,.55,1));T(E.flW,a[0]+(z.por?26:34),a[1]-10,0,1.05);T(E.fl,0,14,Math.sin(t*3)*5,1,Math.max(.001,(1-fy)));O(E.flW,fu<1?1:0);
   /* spout */
   var per=1.55-.45*near;v.su=(v.su||0)+dt/per;u=rm?.35:v.su%1;var j=rm?1:u<.62?Math.sin(Math.PI*Math.pow(u/.62,.7)):0;T(E.spt,wx,wy-12,0,(z.por?.72:.7)*(1+.55*near)*(.75+.25*j),(z.por?.72:.7)*(1+.55*near)*Math.max(.001,j));O(E.spt,g1||!up||j<.03?0:1);
@@ -499,7 +499,7 @@ function gestures(v,pad){
       if(side===v.last&&!hint)return buzz(5);
       v.last=side;v.n++;v.since=0;v.puff=1;v.p=Math.min(1,v.p+1/STRIDES);v.sp=Math.min(1,v.sp+.12);buzz(16);if(v.p>.995)v.complete()});
     /* stop, and it slows and falls back a little at a time */
-    v.ease=function(dt){v.since+=dt;if(!v.done&&v.since>2)v.p=Math.max(0,v.p-dt*.05)};
+    v.ease=function(dt){v.since+=dt;if(!v.done&&v.since>1.4)v.p=Math.max(0,v.p-dt*.07)};
     return}
   var id=null,g={},down={};
   v.bx=z.B[0];v.by=z.B[1];v.to=null;v.vx=0;v.vy=0;v.leg=0;v.slip=0;v.fd=1;v.fw=1;v.wd=0;v.wi=0;v.wk=[];
@@ -523,11 +523,11 @@ function gestures(v,pad){
     try{pad.releasePointerCapture(i)}catch(x){}}
   v.end=end;
   pad.addEventListener('pointermove',move);pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);pad.addEventListener('lostpointercapture',end);
-  v.ease=function(dt){if(v.leg)v.slip+=dt;if(v.done)return;
+  v.ease=function(dt){if(v.leg)v.slip+=dt*1.45;if(v.done)return;
     var w=whale(),dx=0,dy=0,d=0,sp;if(v.to){dx=v.to[0]-v.bx;dy=v.to[1]-v.by;d=Math.sqrt(dx*dx+dy*dy)}
     sp=Math.min(250,d*5.5);var k=1-Math.exp(-dt*9);v.vx+=((d?dx/d*sp:0)-v.vx)*k;v.vy+=((d?dy/d*sp:0)-v.vy)*k;v.bx+=v.vx*dt;v.by+=v.vy*dt;if(d>6)v.idle=0;
-    var r=off([v.bx,v.by],w),l=off(v.leg?z.w[0]:z.B,w);v.p=v.leg*.5+.48*cl(1-(r-z.R)/(l-z.R));
-    if(v.to&&r<z.R){if(v.leg){if(v.slip>1.25)v.complete()}else{v.leg=1;v.slip=0;g.out=1;v.to=[v.bx+v.vx*.13,v.by+v.vy*.13];g.bx=v.bx+g.sx-(g.x||g.sx);g.by=v.by+g.sy-(g.y||g.sy);v.idle=0;buzz([14,40,14])}}}}
+    var r=off([v.bx,v.by],w),l=off(v.leg?z.w[v.leg-1]:z.B,w);v.p=(v.leg+.96*cl(1-(r-z.R)/(l-z.R)))/z.w.length;
+    if(v.to&&r<z.R&&(!v.leg||v.slip>1.25)){if(v.leg==z.w.length-1)v.complete();else{v.leg++;v.slip=0;g.out=1;v.to=[v.bx+v.vx*.13,v.by+v.vy*.13];g.bx=v.bx+g.sx-(g.x||g.sx);g.by=v.by+g.sy-(g.y||g.sy);v.idle=0;buzz([14,40,14])}}}}
 addEventListener('blur',function(){cur&&cur.end&&cur.end()});
 document.addEventListener('visibilitychange',function(){cur&&cur.end&&cur.end()});
 ['contextmenu','selectstart','dragstart','gesturestart','dblclick'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
