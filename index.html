@@ -43,6 +43,7 @@ button{appearance:none;-webkit-appearance:none;border:0;background:none;color:in
 .opt svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .opt:focus-visible svg{outline:5px solid #fff4dc;outline-offset:3px;border-radius:26px}
 .opt:active svg{transform:scale(.97)}
+.it:focus-visible{outline:5px solid #fff4dc;outline-offset:2px;border-radius:14px}
 .slam svg{animation:slam .5s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes slam{0%{transform:scale(1.16) rotate(-4deg)}35%{transform:scale(.96) rotate(2.500deg)}65%{transform:scale(1.02) rotate(-1.500deg)}to{transform:none}}
 .in{animation:in .55s cubic-bezier(.2,.8,.2,1) both}.out{animation:out .55s cubic-bezier(.2,.8,.2,1) both}
@@ -93,11 +94,11 @@ var parts=function(el){var E={};el.querySelectorAll('[data-e]').forEach(function
 
 /* ---------- memory (all optional) ---------- */
 /* st.s: 0 opening, 1 and 2 the scenes, 3 the two choices. st.c: chosen place */
-var KEY='prize-v6',OLD=['prize','prize-v3','prize-v4','prize-v5'],st={s:0,o:0,c:-1,q:0};/* q: 1 on the claim screen, 2 once the minigames have "expired" *//* place 0 is the outback, 1 the whale */
+var KEY='prize-v7',OLD=['prize','prize-v3','prize-v4','prize-v5','prize-v6'],st={s:0,o:0,c:-1,q:0,a:0};/* q: 1 on the claim screen, 2 once the minigames have "expired"; a: 1 while told to put the attire on *//* place 0 is the outback, 1 the whale */
 try{var m=JSON.parse(localStorage.getItem(KEY)||'{}');
-  if(m.s>=0&&m.s<=3)st.s=m.s|0;st.o=m.o?1:0;if(m.c>=0&&m.c<=1)st.c=m.c|0;if(m.q>=0&&m.q<=2)st.q=m.q|0}catch(e){}
+  if(m.s>=0&&m.s<=3)st.s=m.s|0;st.o=m.o?1:0;if(m.c>=0&&m.c<=1)st.c=m.c|0;if(m.q>=0&&m.q<=2)st.q=m.q|0;st.a=st.q&&m.a?1:0}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
-function forget(){st={s:0,o:0,c:-1,q:0};try{OLD.concat(KEY).forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
+function forget(){st={s:0,o:0,c:-1,q:0,a:0};try{OLD.concat(KEY).forEach(function(k){localStorage.removeItem(k)})}catch(e){}}
 function buzz(p){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(p)}catch(e){}}
 
 /* ---------- lettering, drawn as strokes ---------- */
@@ -612,7 +613,7 @@ function Opening(){
     '<ellipse cx="'+px+'" cy="'+(base+6)+'" rx="'+168*pk+'" ry="'+17*pk+'" fill="#073b2c"/>'+G('gifts',presents())+garland(W);
   el.innerHTML='<svg class="art" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+body+'</svg>'+
     '<div class="name'+(mq.matches?'':' pop fast')+'" style="left:'+nx*s+'px;top:'+ny*s+'px;width:'+nw*s+'px"><h1 class="sr">Merry Christmas!</h1><p class="sr">Choose one of two prizes</p>'+n.svg+'</div>';
-  var start=function(){if(v.left||v.t<.4)return;v.left=1;st.s=0;st.o=0;st.c=-1;st.q=1;save();go(5,'in')};
+  var start=function(){if(v.left||v.t<.4)return;v.left=1;st.s=0;st.o=0;st.c=-1;st.q=1;st.a=0;save();go(5,'in')};
   /* a tap anywhere will do; the arrow is the real button */
   var any=document.createElement('button');any.type='button';any.className='start';any.tabIndex=-1;any.setAttribute('aria-hidden','true');any.style.cssText='position:absolute;inset:0;width:100%;height:100%';any.onclick=start;el.appendChild(any);
   el.appendChild(button('next','Start',m,start));
@@ -636,6 +637,37 @@ function outfit(){/* a shaggy green top on a hanger: the edge is all tufts, with
 function pad2(){/* a game controller */
   var b='M-40 -34H40C66 -34 76 34 66 48C54 62 38 40 28 26H-28C-38 40 -54 62 -66 48C-76 34 -66 -34 -40 -34Z';
   return L('M0 -34C0 -58 26 -50 22 -76',INK,6)+L(b,INK,13)+P(b,'#1aa3b4')+P('M28 26C38 40 54 62 66 48C76 34 66 -34 40 -34H30C52 -30 58 12 46 26Z','#128aa0')+L('M-36 -16V8M-48 -4H-24',INK,15)+L('M-36 -16V8M-48 -4H-24',CR,8)+C(30,-12,8,INK)+C(30,-12,5.5,RED)+C(46,0,8,INK)+C(46,0,5.5,GOLD)+C(28,10,8,INK)+C(28,10,5.5,CR)+R(-10,-10,20,6,INK,3)}
+function felt(W,H){var g=R(-60,-60,W+120,H+120,'#12805a')+C(W/2,H*.62,H*.62,'#178c63')+C(W/2,H*.62,H*.42,'#1f9b6e');for(var i=0;i<18;i++)g+=G('s'+i,P(star(5+rnd(i)*5),i%3?'#8fd9b4':GOLD));return g}
+function twinkle(E,W,H,t){for(var j=0;j<18;j++)T(E['s'+j],rnd(j+3)*W,rnd(j+40)*H,t*14*(j%2?1:-1),.7+.45*Math.sin(t*1.7+j*2))}
+/* picked the attire: holding the word "it" for a second is the secret way on, and nothing says so. A tap on it, or anything anywhere else, goes back */
+var HOLD=1000;
+function PutOn(){
+  var m=measure(),s=m.s,W=m.W,H=m.H,por=m.por,v={t:0},el=v.el=document.createElement('section'),E,a=lineW('Go put'),b=lineW('it on'),c=lineW('then');el.className='view';
+  var k=por?Math.min(.96,H*.49/350):Math.min(1.02,(H-60)/350,W*.4/a),lh=115*k,w=Math.max(a,b,c)*k,mx=por?W/2:Math.max(m.sl+40,W*.07)+w/2,y=por?m.st+22+Math.max(0,H-680)*.2+84*k:(H-lh*2-78*k)/2+78*k,x1=mx-b*k/2;
+  var bot=y+lh*2+30*k,pr=por?Math.min(132,(H-m.sb-bot-34)/2):Math.min(H*.37,150,(W-m.sr-mx-w/2)/2-20),px=por?W/2:(mx+w/2+W-m.sr)/2,py=por?bot+12+pr+(H-m.sb-bot-34-2*pr)*.4:H*.5;
+  el.innerHTML='<svg class="art" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+felt(W,H)+C(px+4,py+7,pr+5,INK)+C(px,py,pr+5,INK)+C(px,py,pr,CR)+at(px,py+pr*.1,G('pic',outfit()),0,pr/104)+'</svg>'+
+    '<div class="name'+(mq.matches?'':' pop fast')+'" style="left:0;top:0;width:100%"><h1 class="sr">Go put it on then</h1><svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+letters([['Go put',k,mx-a*k/2,y],['it on',k,x1,y+lh],['then',k,mx-c*k/2,y+lh*2]],CR)+'</svg></div>';
+  function leave(n,how){return function(){if(v.left||v.t<.7)return;v.left=1;st.a=0;if(n==3){st.s=3;st.o=0;st.c=-1;buzz([30,40,70])}save();go(n,how)}}
+  var back=leave(5,'rin'),pass=leave(3,'in'),d=null,any=document.createElement('button'),it=document.createElement('button');
+  any.type='button';any.className='wrong';any.tabIndex=-1;any.setAttribute('aria-hidden','true');any.style.cssText='position:absolute;inset:0;width:100%;height:100%';el.appendChild(any);
+  el.appendChild(button('back','Back',m,back));
+  it.type='button';it.className='it';it.setAttribute('aria-label','it');it.style.cssText='position:absolute;left:'+(x1-34*k)*s+'px;top:'+(y+lh-88*k)*s+'px;width:'+110*k*s+'px;height:'+108*k*s+'px';el.appendChild(it);
+  /* a click with no pointer behind it is a keyboard or a screen reader, which cannot hold */
+  it.onclick=function(e){if(e.detail===0&&!e.pointerType)pass()};
+  /* judged by the finger, not by clicks: some phones send no click after a long press */
+  function drop(){if(d)clearTimeout(d.w);d=null}
+  function far(e){return Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>34}
+  [any,it].forEach(function(b){
+    b.addEventListener('pointerdown',function(e){if(e.button>0||d)return;var n=performance.now(),late=n-e.timeStamp;late=late>0&&late<9e3?late:0;/* a slow phone can report the touch late: count from when the finger landed */
+      d={id:e.pointerId,x:e.clientX,y:e.clientY,at:e.timeStamp,it:b===it,old:n<calm};if(b===it)d.w=setTimeout(function(){d=null;pass()},Math.max(0,HOLD-late))});
+    b.addEventListener('pointermove',function(e){if(d&&e.pointerId===d.id&&far(e))drop()});
+    b.addEventListener('pointerup',function(e){if(!d||e.pointerId!==d.id)return;var ok=!d.old&&!far(e),full=d.it&&!far(e)&&e.timeStamp-d.at>=HOLD;drop();if(full)pass();else if(ok)back()});
+    b.addEventListener('pointercancel',function(e){if(d&&e.pointerId===d.id)drop()});
+    b.addEventListener('contextmenu',function(e){e.preventDefault()})});
+  v.end=drop;
+  E=parts(el);
+  v.tick=function(dt){v.t+=dt;var t=mq.matches?.9:v.t;twinkle(E,W,H,t);T(E.pic,0,0,Math.sin(t*1.8)*5,1+.02*Math.sin(t*3))};
+  return v}
 function Claim(){
   var m=measure(),s=m.s,W=m.W,H=m.H,v={t:0,idle:0},el=v.el=document.createElement('section'),cs=[],i,por=m.por,x=0;el.className='view';
   /* heading */
@@ -644,7 +676,7 @@ function Claim(){
   else{hw=(a+b+50)*.5+40;hh=68;rows=[['To claim',.5,20,48,GOLD],['you must either',.5,20+(a+50)*.5,48,CR]]}
   var hk=por?Math.min(1,H*.2/hh):Math.min(1.1,(W-40)/hw),top=m.st+(por?14+Math.max(0,H-680)*.12:8),y0=top+hh*hk+(por?14:8),sidx=por?14:Math.max(m.sl,m.sr)+22,gap=por?30:44,bot=m.sb+(por?16:18),cw,ch;
   if(por){cw=W-2*sidx;ch=Math.min(290,(H-y0-bot-gap)/2);y0+=Math.max(0,H-y0-bot-gap-2*ch)*.4}else{cw=(W-2*sidx-gap)/2;ch=Math.min(cw*.74,H-y0-bot);y0+=(H-y0-bot-ch)*.4}
-  var g=R(-60,-60,W+120,H+120,'#12805a')+C(W/2,H*.62,H*.62,'#178c63')+C(W/2,H*.62,H*.42,'#1f9b6e');for(i=0;i<18;i++)g+=G('s'+i,P(star(5+rnd(i)*5),i%3?'#8fd9b4':GOLD));
+  var g=felt(W,H);
   el.innerHTML='<svg class="art" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+g+'</svg><div class="name'+(mq.matches?'':' pop fast')+'" style="left:'+(W-hw*hk)/2*s+'px;top:'+top*s+'px;width:'+hw*hk*s+'px"><h1 class="sr">To claim you must either</h1><svg viewBox="0 0 '+hw+' '+hh+'" aria-hidden="true">'+letters(rows,CR)+'</svg></div>';
   function face(k,dead){/* one option: letter, words, picture */
     var t=CLAIM[dead?2:k],pw=Math.min(cw*(dead?.25:.31),150),tw=cw-pw-54,mx=Math.max.apply(0,t.map(lineW)),n=t.length,gp=dead?14:0,ts=Math.min(.46,tw/mx,(ch-(n>3?76:por?46:56)-gp)/(n*116-38)),lh=116*ts,ty=(ch-(n*lh-38*ts+gp))/2+(n>3?16:por?9:12)+78*ts,ps=Math.min(pw/150,(ch-50)/190),red='#c9201c';
@@ -658,14 +690,14 @@ function Claim(){
     q.style.cssText='left:'+bx*s+'px;top:'+by*s+'px;width:'+cw*s+'px;height:'+ch*s+'px';q.innerHTML=face(k,k&&st.q==2);c.E=parts(q);cs.push(c);
     q.onclick=function(){if(v.left||v.t<.7||v.xt&&performance.now()-v.xt<1000)return;
       if(k&&st.q<2){/* the joke */st.q=2;save();v.xt=performance.now();hush(1000);v.idle=-1;q.innerHTML=face(1,1);c.E=parts(q);if(!mq.matches){q.classList.remove('slam');void q.offsetWidth;q.classList.add('slam')}buzz([60,50,60,50,160]);live.textContent=CLAIM[2].join(' ');return}
-      v.left=1;st.o=0;st.c=-1;st.s=k?1:3;save();buzz([30,40,70]);go(st.s,'in')};
+      v.left=1;st.o=0;st.c=-1;st.s=k?1:0;st.a=k?0:1;save();buzz([30,40,70]);go(k?1:6,'in')};
     el.appendChild(q)});
   var or=document.createElement('div'),ox=por?W/2:W/2,oy=por?y0+ch+gap/2+4:y0+ch/2,ow=lineW('or')*.4;or.className='name';or.style.cssText='left:'+(ox-31)*s+'px;top:'+(oy-31)*s+'px;width:'+62*s+'px';
   or.innerHTML='<svg viewBox="-31 -31 62 62" aria-hidden="true">'+C(0,0,30,INK)+C(0,0,24,GOLD)+plain([['or',.4,-ow/2,9,INK]])+'</svg>';el.appendChild(or);
   var tap=document.createElementNS('http://www.w3.org/2000/svg','svg');tap.id='tap';tap.setAttribute('aria-hidden','true');tap.innerHTML='<g data-e="tr"><circle r="34" fill="none" stroke="'+RED+'" stroke-width="7"/></g>'+G('hand',hand());el.appendChild(tap);
   var H1=parts(tap),E=parts(el);
-  v.tick=function(dt){v.t+=dt;v.idle+=dt;var t=mq.matches?.9:v.t,j;
-    for(j=0;j<18;j++)T(E['s'+j],rnd(j+3)*W,rnd(j+40)*H,t*14*(j%2?1:-1),.7+.45*Math.sin(t*1.7+j*2));
+  v.tick=function(dt){v.t+=dt;v.idle+=dt;var t=mq.matches?.9:v.t;
+    twinkle(E,W,H,t);
     T(cs[0].E.pic,0,0,Math.sin(t*1.8)*5,1+.02*Math.sin(t*3));T(cs[1].E.pic,0,0,st.q==2?0:Math.sin(t*2.3+1)*7,1);
     /* the hand taps each in turn; once the minigames have expired it only points at the attire */
     var c=v.idle-2.4,dead=st.q==2,i=Math.floor(Math.max(0,c)/1.25)%3,u=Math.max(0,c)%1.25,q=cs[dead?0:Math.min(i,1)],a=c<0||i==2?0:seg(u,0,.2)*(1-seg(u,1,1.2)),pr=mq.matches?1:seg(u,.3,.45)*(1-seg(u,.6,.75)),hs=s*.74;
@@ -732,11 +764,12 @@ var PARTY=[
 
 /* ---------- moving between screens ---------- */
 /* leftover taps from the last screen are ignored until the finger pauses; keyboard presses (detail 0) are not affected */
-var screen=0,calm=0;function hush(ms){calm=Math.max(calm,performance.now()+ms)}
+var screen=0,calm=0,shown=0;function hush(ms){calm=Math.max(calm,performance.now()+ms)}
 document.addEventListener('click',function(e){var t=Math.min(e.timeStamp||1e15,performance.now());/* when the finger tapped, even if a slow phone reports it late */
-  if(e.detail&&t<calm){calm=Math.max(calm,t+950);e.stopPropagation()}},true);
-function make(n){return n==5?Claim():n==4?Scene(st.c,1,1):n==3?Choices():n==0?Opening():Scene(n-1,!!st.o,0)}
-function go(n,how,from){if(cur){var q=n==4?1500:1000;hush(q);requestAnimationFrame(function(){requestAnimationFrame(function(){hush(q)})})}/* counted from when the new screen is on show */var old=cur;screen=n;cur=make(n);
+  if(e.detail&&t<calm){calm=Math.max(calm,t+950);e.stopPropagation()}
+  else if(e.detail&&DN[1]<shown)e.stopPropagation();/* a finger held down since the last screen: letting go picks nothing here */},true);
+function make(n){return n==6?PutOn():n==5?Claim():n==4?Scene(st.c,1,1):n==3?Choices():n==0?Opening():Scene(n-1,!!st.o,0)}
+function go(n,how,from){if(cur){var q=n==4?1500:1000;hush(q);requestAnimationFrame(function(){requestAnimationFrame(function(){hush(q)})})}/* counted from when the new screen is on show */var old=cur;screen=n;shown=old?performance.now():0;cur=make(n);
   if(from)cur.el.style.setProperty('--from',from);if(how)cur.el.classList.add(how);
   app.appendChild(cur.el);cur.tick(0);
   if(old){old.el.setAttribute('aria-hidden','true');old.el.style.pointerEvents='none';old.el.querySelectorAll('button').forEach(function(b){b.tabIndex=-1});
@@ -748,7 +781,7 @@ function frame(n){var dt=Math.min(.12,(n-last)/1000||0);last=n;if(cur){cur.ease&
 var rt;function relayout(){clearTimeout(rt);rt=setTimeout(function(){var r=app.getBoundingClientRect();if(Z0&&Math.abs(r.width-Z0.w)<1&&Math.abs(r.height-Z0.h)<1)return;
   if(cur&&cur.press)return relayout();if(screen==4&&st.c<0)screen=3;var o=cur;cur=null;app.innerHTML='';hush(700);cur=make(screen);app.appendChild(cur.el);cur.tick(0)},120)}
 addEventListener('resize',relayout);addEventListener('orientationchange',relayout);
-go(st.c>=0?4:st.s||(st.q?5:0));
+go(st.c>=0?4:st.s||(st.a?6:st.q?5:0));
 requestAnimationFrame(frame);
 })();
 </script>
